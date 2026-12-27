@@ -1,0 +1,645 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glass Planner 2.0</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 22px 15px 50px;
+    font-family: Arial, sans-serif;
+    color: white;
+    background:
+        radial-gradient(ellipse at 10% 10%, #55439b 0%, transparent 42%),
+        radial-gradient(ellipse at 90% 80%, #174e78 0%, transparent 45%),
+        #10111d;
+}
+
+.container {
+    max-width: 720px;
+    margin: auto;
+}
+
+/* GLASS EFFECT */
+
+.glass {
+    background: rgba(255,255,255,0.085);
+    border: 1px solid rgba(255,255,255,0.16);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: 22px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+}
+
+/* COLLAPSING TOP AREA */
+
+.top-area {
+    position: sticky;
+    top: 5px;
+    z-index: 10;
+    overflow: hidden;
+    max-height: 370px;
+    transition:
+        max-height 0.45s ease,
+        transform 0.45s ease,
+        opacity 0.4s ease;
+    transform-origin: top center;
+}
+
+body.scrolled .top-area {
+    max-height: 75px;
+    transform: scale(0.23);
+    opacity: 0.72;
+    pointer-events: none;
+}
+
+/* HEADER */
+
+header {
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    color: #b7b7d0;
+    margin-top: 8px;
+}
+
+h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.heading {
+    margin: 20px 0;
+    transition: 0.3s;
+}
+
+/* STATISTICS */
+
+.stats {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.stat {
+    flex: 1;
+    padding: 20px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 28px;
+    color: #b5a5ff;
+}
+
+.stat span {
+    color: #c4c4d5;
+    font-size: 13px;
+}
+
+/* PROGRESS BAR */
+
+.progress-bg {
+    height: 7px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #8266ff, #65caff);
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+/* ADD TASK */
+
+.add {
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+input[type="text"],
+input[type="datetime-local"] {
+    width: 100%;
+    padding: 14px;
+    margin-top: 10px;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 12px;
+    color: white;
+    outline: none;
+    font-size: 15px;
+}
+
+input:focus {
+    border-color: #a18bff;
+}
+
+input::placeholder {
+    color: #aaaac0;
+}
+
+input[type="datetime-local"] {
+    color-scheme: dark;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    color: white;
+    font-size: 14px;
+    transition: 0.2s;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+.add-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    border-radius: 12px;
+    background: linear-gradient(120deg, #8266ff, #526ee9);
+    font-weight: bold;
+}
+
+.add-btn:hover {
+    filter: brightness(1.15);
+}
+
+/* TASK FILTERS */
+
+.filters {
+    display: flex;
+    gap: 8px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.filter {
+    padding: 10px 16px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+}
+
+.filter.active {
+    background: #7763d9;
+}
+
+/* TASK CARDS */
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px;
+    margin-bottom: 12px;
+    transition: background 0.2s, transform 0.2s;
+    animation: appear 0.3s ease;
+}
+
+.task:hover {
+    background: rgba(255,255,255,0.14);
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.task input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    accent-color: #9c87ff;
+    flex-shrink: 0;
+}
+
+.task-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.task-name {
+    font-size: 15px;
+}
+
+.task.done .task-name {
+    text-decoration: line-through;
+    color: #9292a8;
+}
+
+.task-date {
+    font-size: 12px;
+    color: #aaaac4;
+    margin-top: 6px;
+}
+
+.delete {
+    background: rgba(255,80,100,0.15);
+    padding: 10px 12px;
+    border-radius: 9px;
+}
+
+.delete:hover {
+    background: rgba(255,80,100,0.35);
+}
+
+.empty {
+    text-align: center;
+    color: #aaaac0;
+    padding: 35px;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    color: #85859d;
+    margin-top: 40px;
+    font-size: 12px;
+}
+
+@media(max-width: 450px) {
+    h1 {
+        font-size: 27px;
+    }
+
+    .stat {
+        padding: 13px;
+    }
+
+    .stat strong {
+        font-size: 23px;
+    }
+
+    .stat span {
+        font-size: 11px;
+    }
+}
+
+@media(prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- TOP AREA -->
+
+<div class="top-area">
+
+<header class="glass">
+    <div class="logo">✦ GLASS PLANNER</div>
+    <div class="subtitle">Твои задачи. Твой порядок.</div>
+</header>
+
+<div class="heading">
+    <h1>Мой планировщик</h1>
+    <p class="subtitle" id="today"></p>
+</div>
+
+<div class="stats">
+
+    <div class="stat glass">
+        <strong id="total">0</strong>
+        <span>Всего задач</span>
+    </div>
+
+    <div class="stat glass">
+        <strong id="completed">0</strong>
+        <span>Выполнено</span>
+    </div>
+
+    <div class="stat glass">
+        <strong id="progress">0%</strong>
+        <span>Прогресс</span>
+    </div>
+
+</div>
+
+</div>
+
+<!-- ADD TASK -->
+
+<div class="add glass">
+    <h3>＋ Новая задача</h3>
+
+    <input
+        id="taskInput"
+        type="text"
+        maxlength="150"
+        placeholder="Что нужно сделать?"
+    >
+
+    <input
+        id="taskDate"
+        type="datetime-local"
+    >
+
+    <button class="add-btn" onclick="addTask()">
+        Добавить задачу
+    </button>
+</div>
+
+<!-- PROGRESS -->
+
+<div class="glass" style="padding:18px;margin-bottom:20px">
+    <strong>Общий прогресс</strong>
+
+    <div class="progress-bg">
+        <div class="progress-fill" id="progressBar"></div>
+    </div>
+</div>
+
+<!-- FILTERS -->
+
+<div class="filters">
+
+    <button class="filter active"
+        onclick="setFilter('all',this)">
+        Все
+    </button>
+
+    <button class="filter"
+        onclick="setFilter('active',this)">
+        Активные
+    </button>
+
+    <button class="filter"
+        onclick="setFilter('done',this)">
+        Выполненные
+    </button>
+
+</div>
+
+<!-- TASK LIST -->
+
+<div id="tasks"></div>
+
+<footer>
+    GLASS PLANNER · 2026
+</footer>
+
+</div>
+
+<script>
+
+// LOAD TASKS
+
+let tasks = [];
+
+try {
+    const saved = JSON.parse(
+        localStorage.getItem("glassTasks") || "[]"
+    );
+
+    if (Array.isArray(saved)) {
+        tasks = saved.filter(t =>
+            t &&
+            Number.isFinite(t.id) &&
+            typeof t.name === "string" &&
+            typeof t.done === "boolean"
+        );
+    }
+} catch {
+    tasks = [];
+}
+
+let filter = "all";
+
+// DATE
+
+document.getElementById("today").textContent =
+    new Date().toLocaleDateString("ru-RU", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+// SCROLL ANIMATION
+
+let scrollLocked = false;
+
+window.addEventListener("scroll", () => {
+    if (scrollLocked) return;
+
+    scrollLocked = true;
+
+    requestAnimationFrame(() => {
+        document.body.classList.toggle(
+            "scrolled",
+            window.scrollY > 50
+        );
+
+        scrollLocked = false;
+    });
+}, { passive: true });
+
+// SAVE
+
+function save() {
+    localStorage.setItem(
+        "glassTasks",
+        JSON.stringify(tasks)
+    );
+
+    render();
+}
+
+// ADD TASK
+
+function addTask() {
+    const input = document.getElementById("taskInput");
+    const date = document.getElementById("taskDate");
+
+    if (!input.value.trim()) {
+        alert("Введите название задачи!");
+        return;
+    }
+
+    tasks.push({
+        id: Date.now() + Math.random(),
+        name: input.value.trim(),
+        date: date.value,
+        done: false
+    });
+
+    input.value = "";
+    date.value = "";
+
+    save();
+}
+
+// TOGGLE TASK
+
+function toggleTask(id) {
+    tasks = tasks.map(task =>
+        task.id === id
+        ? {...task, done: !task.done}
+        : task
+    );
+
+    save();
+}
+
+// DELETE TASK
+
+function deleteTask(id) {
+    tasks = tasks.filter(task => task.id !== id);
+    save();
+}
+
+// FILTER
+
+function setFilter(value, button) {
+    filter = value;
+
+    document.querySelectorAll(".filter").forEach(btn =>
+        btn.classList.remove("active")
+    );
+
+    button.classList.add("active");
+
+    render();
+}
+
+// SAFE HTML
+
+function escapeHTML(text) {
+    return text.replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// RENDER
+
+function render() {
+
+    const list = document.getElementById("tasks");
+
+    const total = tasks.length;
+
+    const completed = tasks.filter(
+        task => task.done
+    ).length;
+
+    const percent = total
+        ? Math.round(completed / total * 100)
+        : 0;
+
+    document.getElementById("total").textContent = total;
+
+    document.getElementById("completed").textContent =
+        completed;
+
+    document.getElementById("progress").textContent =
+        percent + "%";
+
+    document.getElementById("progressBar").style.width =
+        percent + "%";
+
+    const visible = tasks.filter(task => {
+        if (filter === "active") return !task.done;
+        if (filter === "done") return task.done;
+        return true;
+    });
+
+    if (!visible.length) {
+        list.innerHTML =
+            '<div class="empty glass">Здесь пока пусто ✦</div>';
+        return;
+    }
+
+    list.innerHTML = visible.map(task => `
+        <div class="task glass ${task.done ? 'done' : ''}">
+
+            <input
+                type="checkbox"
+                ${task.done ? "checked" : ""}
+                onchange="toggleTask(${task.id})"
+            >
+
+            <div class="task-info">
+
+                <div class="task-name">
+                    ${escapeHTML(task.name)}
+                </div>
+
+                <div class="task-date">
+                    ${task.date
+                        ? escapeHTML(
+                            new Date(task.date).toLocaleString("ru-RU")
+                        )
+                        : "Без срока"
+                    }
+                </div>
+
+            </div>
+
+            <button
+                class="delete"
+                onclick="deleteTask(${task.id})">
+                ✕
+            </button>
+
+        </div>
+    `).join("");
+}
+
+// ENTER TO ADD
+
+document.getElementById("taskInput")
+    .addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            addTask();
+        }
+    });
+
+// INITIAL RENDER
+
+render();
+
+</script>
+
+</body>
+</html>
